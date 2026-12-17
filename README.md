@@ -16,6 +16,23 @@ with a Venice Unleashed mod. It generates a Venice Unleashed mod! Clone it in e.
 git clone --recurse-submodules https://github.com/BF3RM/RMLevelLoaderGen.git
 ```
 
+## Changing a level: from MapEditor to a tester's server
+
+1. In game, edit the level in MapEditor and save the project (Project Settings > Save).
+2. Export it to a file on the server's machine (no copy-paste):
+   `python <MapEditor>/tools/level.py export "<project>" --db <Server>/Admin/Mods/MapEditor/mod.db`
+3. Put the file in `in/map_saves/`, replacing that map's save, and open a pull request.
+4. CI (`build.yml`) builds `rm-levelloader` on Linux with Rime from its pinned source, fails on anything the
+   save holds that the level cannot carry, checks the build is reproducible, and attaches the mod to the run
+   as the **`rm-levelloader-ci`** artifact (the pull request's Checks tab > the run > Artifacts).
+5. A tester unzips the artifact into a folder named `rm-levelloader` and installs it over their loader, keeping
+   the other levels:
+   `python LevelLoaderGen/install.py rm-levelloader "<Server>/Admin/Mods"`
+
+To try it before opening the pull request, MapEditor's `tools/level.py build <file> --base <this checkout>`
+runs the same build locally. MapEditor's `docs/bake-pipeline.md` ("The pipeline in one page") explains each
+step, and vu-devenv's `contrib/devenv/MapEditor/level-e2e` runs the whole chain in the game, recorded.
+
 ## Usage
 
 Save files generated with [MapEditor](https://github.com/BF3RM/MapEditor) can be placed in the `in/map_saves`
