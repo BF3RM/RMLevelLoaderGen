@@ -36,6 +36,7 @@ jobs:
         # numbered after the latest release (RealityMod depends on ^that), so a tester can run it next to RealityMod
         run: python LevelLoaderGen/generate.py -i in rm-levelloader "$(python next-version.py)"
       - name: Drop report (fails on any drop)
+        shell: bash # turns on pipefail, else tee hides a failed report
         run: |
           python LevelLoaderGen/report.py -i in -m mods/rm-levelloader --intermediate intermediate | tee report.md
           cat report.md >> "$GITHUB_STEP_SUMMARY"
