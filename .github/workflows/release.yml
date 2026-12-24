@@ -8,15 +8,22 @@ on:
 jobs:
   build:
     name: Build mod
-    runs-on: windows-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
         with:
           submodules: recursive
-      - uses: actions/setup-python@v4
+      - uses: actions/setup-python@v5
         with:
-          python-version: '3.10' 
-      - run: python LevelLoaderGen/generate.py rm-levelloader ${{ github.event.inputs.version }}
+          python-version: '3.12'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      # Rime from the commit pinned in LevelLoaderGen/RIME_VERSION, not a downloaded exe
+      - run: python LevelLoaderGen/rime.py build
+      - run: python LevelLoaderGen/generate.py -i in rm-levelloader ${{ github.event.inputs.version }}
+      # refuses to release a build that is missing anything the saves hold
+      - run: python LevelLoaderGen/report.py -i in -m mods/rm-levelloader --intermediate intermediate
       - name: Upload Mod Artifact
         uses: actions/upload-artifact@v4
         with:

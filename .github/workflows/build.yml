@@ -1,0 +1,49 @@
+name: Build
+
+# Every push and PR: build rm-levelloader from in/ with Rime built from LevelLoaderGen's pinned source, fail
+# on any object the saves hold that the build does not contain, and check that two builds are identical.
+# Publishes nothing; the release workflow does that, by hand.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0   # the release tags: next-version.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/cache@v4
+        with:
+          path: rime
+          key: rime-${{ runner.os }}-${{ hashFiles('LevelLoaderGen/RIME_VERSION') }}
+      - name: Build Rime at the pinned commit
+        run: python LevelLoaderGen/rime.py build
+      - name: Generate rm-levelloader
+        # numbered after the latest release (RealityMod depends on ^that), so a tester can run it next to RealityMod
+        run: python LevelLoaderGen/generate.py -i in rm-levelloader "$(python next-version.py)"
+      - name: Drop report (fails on any drop)
+        shell: bash # turns on pipefail, else tee hides a failed report
+        run: |
+          python LevelLoaderGen/report.py -i in -m mods/rm-levelloader --intermediate intermediate | tee report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Reproducible build
+        run: LevelLoaderGen/tests/reproducible.sh in rime
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rm-levelloader-ci
+          retention-days: 7
+          path: mods/rm-levelloader
