@@ -119,7 +119,8 @@
         "MP_007/AdvanceAndSecureStd",
         "MP_007/AdvanceAndSecureAlt",
         "MP_007/SkirmishStd",
-        "MP_007/TrainingStd"
+        "MP_007/TrainingStd",
+        "MP_007/InsurgencyStd"
     ],
     "MP_012/ConquestLarge0": [
 	"MP_012/AdvanceAndSecureStd",
