@@ -67,6 +67,28 @@ Terrain strokes painted in MapEditor are applied when the level loads, but the e
 the **first level a server (or game client) loads after it starts**. Restart the server on a map whose
 terrain was edited. See LevelLoaderGen's README for the details.
 
+## Game modes
+
+A map only loads in the game modes that `in/gamemode_map.json` lists for it. When RealityMod gets a new map or
+mode, add it there and release. This finds what is missing:
+
+```bash
+python check-modes.py --realitymod ../RealityMod                             # this checkout
+python check-modes.py --realitymod ../RealityMod --mod <rm-levelloader>      # a built or released mod
+```
+
+## Releasing
+
+```bash
+git switch main && git pull
+python release.py 0.7.10 --realitymod ../RealityMod
+```
+
+This checks the version and the game modes, then starts the release workflow on GitHub, which builds all maps
+and publishes them to VUMM and GitHub. It needs [`gh`](https://cli.github.com/) with write access here. No game
+files are needed or uploaded: a bundle holds what is in the saves and refers to the game's objects by id.
+RealityMod asks for `^0.7.9`, so servers get 0.7.x by themselves and 0.8.0 only after a change there.
+
 ## CI
 
 `.github/workflows/build.yml` builds the mod on every push and pull request, fails on any dropped object and

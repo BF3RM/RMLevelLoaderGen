@@ -13,15 +13,23 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
+          fetch-depth: 0   # the release tags: --check-version
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      # The build needs no game files: the bundles refer to the game's objects by id
+      - run: python release.py "$VERSION" --check-version
+        env:
+          VERSION: ${{ github.event.inputs.version }}
+      - run: python check-modes.py
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
       # Rime from the commit pinned in LevelLoaderGen/RIME_VERSION, not a downloaded exe
       - run: python LevelLoaderGen/rime.py build
-      - run: python LevelLoaderGen/generate.py -i in rm-levelloader ${{ github.event.inputs.version }}
+      - run: python LevelLoaderGen/generate.py -i in rm-levelloader "$VERSION"
+        env:
+          VERSION: ${{ github.event.inputs.version }}
       # refuses to release a build that is missing anything the saves hold
       - run: python LevelLoaderGen/report.py -i in -m mods/rm-levelloader --intermediate intermediate
       - name: Upload Mod Artifact
